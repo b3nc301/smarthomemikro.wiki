@@ -10,6 +10,8 @@
 * Python
 * Flask
 * Bootstrap
+* Jinja2
+* CircuitPython
 
 ## Használt szenzorok
 * DHT11 hő- és párazérzékelő
