@@ -25,4 +25,10 @@
 * GPIO 22(15. láb) Fűtéskapcsoló (LED-el helyettesítve)
 * GPIO 18(12. láb) Lámpa 1 relé (LED-el helyettesítve)
 * GPIO 23(16. láb) Lámpa 2 relé (LED-el helyettesítve)
+### Jinja2 változók:
+* daytime: nappal vagy éjszaka van, 2 értéke lehet: sun, moon
+* lampa1_default: weboldal betöltésekor lámpa1 kapcsoló értéke
+* lampa2_default: weboldal betöltésekor lámpa2 kapcsoló értéke
+* gauge_temp: hőmérséklet értéke
+* gauge_hum: páratartalom értéke
 
