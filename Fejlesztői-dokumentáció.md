@@ -34,12 +34,12 @@ eszközök vezérlését teszi lehetővé.
 * GPIO 23(16. láb) Lámpa 2 relé (LED-el helyettesítve)
 
 ## Áramköri tervrajz:
-![Áramkör](https://i.ibb.co/F5zz2c6/Untitled-Sketch-bb.png)
+![Áramkör](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/aramkor.png)
 
 A rajzon balról jobbra haladva: DHT11 szenzor, PIR mozgásérzékelő szenzor, 
 Fűtőrelé, Lámpa 1 és 2 LED
 ### Alternatív áramkör
-![Alternatív áramkör](https://i.ibb.co/z6wzBNr/Untitled-Sketch-bb2.png)
+![Alternatív áramkör](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/alternativ.png)
 
 Itt a 2 LED helyett 2 relé kap helyet, amivel 230 Voltos lámpákat lehet vezérelni
 
