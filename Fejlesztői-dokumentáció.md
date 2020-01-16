@@ -33,13 +33,13 @@ eszközök vezérlését teszi lehetővé.
 * GPIO 18(12. láb) Lámpa 1 relé (LED-el helyettesítve)
 * GPIO 23(16. láb) Lámpa 2 relé (LED-el helyettesítve)
 
-##Áramköri tervrajz:
-![Áramkör](https://imgur.com/a/RNzVm57)
+## Áramköri tervrajz:
+![Áramkör](https://i.ibb.co/F5zz2c6/Untitled-Sketch-bb.png)
 
 A rajzon balról jobbra haladva: DHT11 szenzor, PIR mozgásérzékelő szenzor, 
 Fűtőrelé, Lámpa 1 és 2 LED
-###Alternatív áramkör
-![Alternatív áramkör](https://imgur.com/a/nPET4wR)
+### Alternatív áramkör
+![Alternatív áramkör](https://i.ibb.co/z6wzBNr/Untitled-Sketch-bb2.png)
 
 Itt a 2 LED helyett 2 relé kap helyet, amivel 230 Voltos lámpákat lehet vezérelni
 
