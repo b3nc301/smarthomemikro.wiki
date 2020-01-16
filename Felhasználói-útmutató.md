@@ -30,3 +30,8 @@ A GPIO kiosztásról bővebb infót [itt](https://www.raspberrypi.org/documentat
 ### gunicorn -b 0.0.0.0:4000 app:app
 # A weboldal elérése
 ### http://raspberrypi:4000/ VAGY http://<raspberry-ip-címe>:4000/
+# Használat:
+* A fűtés lehet automata(ekkor a beállított érték alapján kapcsolja ki illetve be a relét) és manuális(mi kapcsoljuk be és ki)
+* A riasztó ha be van kapcsolva mozgás esetén e-mailt küld
+* A lámpák fel és lekapcsolhatók
+* A hőmérsékletet és a páratartalmat 1 óra intervallumban vissza lehet követni
