@@ -47,10 +47,6 @@ A projekt működésének feltétele a szenzorok mellett egy Raspberry Pi meglé
 * MariaDB _(használható helyette MySQL adatbázis is)_
 * Gunicorn
 
-### Weboldalhoz használt szoftverkönyvtárak
-* Bootstrap
-* Chart.JS
-* gauge.JS
 ## A kód részletezése
 
 ### Használt főbb változók
@@ -60,11 +56,6 @@ A projekt működésének feltétele a szenzorok mellett egy Raspberry Pi meglé
 * **hum**   A szenzorból kiolvasott páratartalom
 * **datalist,templist,humlist** A weboldal grafikonhoz segédváltozók, ezekbe olvas be az SQL script, ezeket az adatokat jeleníti meg az oldal
 * **kapcsolok** Az oldaltól POST kéréssel átjött JOSN objektumról értelmezett információk(kapcsoló állapotok és a beállított hőmérséklet ideiglenes tárolása)
-### Jinja2(weboldal) változók:
-* *_default: weboldal betöltésekor a kapcsolók értéke
-* gauge_temp: hőmérséklet értéke
-* gauge_hum: páratartalom értéke
-* *_list: a charthoz a változóértékek
 ### Használt főbb függvények
 * `Lampa1On()` `Lampa1Off()` `Lampa2On()` `Lampa2Off()` Lámpa fel és lekapcsoló függvények(GPIO output HIGH vagy LOW értéket állít csak)
 * `meres()` Hő és páratartalom mérő ciklus, CircuitPython DHT könyvtárral (`import adafruit_dht`) olvassa ki a szenzoradatokat, és eltárolja a 2 változóba, ezenfelül berakja az SQL táblába`("INSERT INTO Hopara(Hofok, Para) VALUES (%s,%s)", (temp, hum))` , és tölri az SQL táblából a 3 óránál régebbi bejegyzéesket, 10 másodpercenként fut le
@@ -98,9 +89,51 @@ A projekt működésének feltétele a szenzorok mellett egy Raspberry Pi meglé
 
 6. Majd kiértékeli a kapcsolók állapotát és ezek függvényében behívja párhuzamos szálon a `heat()` és/vagy a `riaszt()` függvényt
 
+### Személyre szabási beállítások
+* **Küldő e-mail cím és emailhez tartozó jelszó illetve szerver beállítása** `sender_email` `password` `smtp_server` változók, alapból gmailt használ küldésre
+* **Fogadó e-mail cím beállítása** `receiver_email` változó
+* **A program alapból az SQL szerverhez a `raspberry@localhost` felhasználón keresztül `pi` jelszóval csatlakozik a `data` adatbázishoz, ennek a megváltoztatása a `mariadb_connection` átírásával változtatható, amiből 2 található a programban**
+
+### Használt adatbázis szerkezet
+* `Data` adatbázis
+    * `Hopara` tábla
+        * `Idopont` alapértelmezett értéke: jelenlegi időpont
+        * `Hofok`
+        * `Para`
+
+### A program által használt adatbázisszerkezet létrehozása
+* `sudo mariadb -u root`
+* `CREATE DATABASE Data;`
+* `CREATE USER 'raspberry'@'localhost' IDENTIFIED BY 'pi';`
+* `GRANT ALL PRIVILEGES ON Data . * TO 'raspberry'@'localhost';`
+* `FLUSH PRIVILEGES;`
+* `CREATE TABLE Data.Hopara ( Idopont DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP , Hofok INT NOT NULL , Para INT NOT NULL ) ENGINE = InnoDB;`
+* `exit;`
+
 ### Az alkalmazás indítása
 
 A program főkönyvtárában ki kell adni a `gunicorn -b 0.0.0.0:4000 app:app` parancsot
+
+## A weboldal részletezése
+
+### Jinja2(weboldal) változók:
+* `futauto_default` `futon_default` `riaszt_default` `lampa1_default` `lampa2_default`: weboldal betöltésekor a kapcsolók értéke(fűtés automata, fűtés be, riasztó be, lámpa1, lámpa2)
+* `temp_value`: weboldal betöltésekor a beállított hőmérséklet
+* `gauge_temp`: hőmérséklet értéke
+* `gauge_hum`: páratartalom értéke
+* `d_list` `temp_list` `hum_list`: a charthoz a változóértékek(megjelenített időpontok, hőmérséklet lista, páratartalom lista)
+
+
+### Weboldalhoz használt szoftverkönyvtárak
+* Bootstrap
+* Chart.JS
+* gauge.JS
+
+### A weboldal válaszküldése
+
+Minden weboldalon végzett művelet(kapcsoló átkapcsolás, értékbeírás) egy JavaScript függvényt indít el, ami átküldi POST requestben plain text formátumban a kapcsolók értékeit(bekapcsolva=true, kikapcsolva=false) és a beállított hőmérsékletet vesszőkkel elválasztva. Ezt később a program egy split-el szét tudja szedni listára amivel tud dolgozni.
+
+### **A weboldal az adatok frissítése érdekében a betöltést követően minden 10. másodpercben frissül!**
 
 # Képek a kész rendszerről
 ![](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/IMG_20200116_214108.jpg?raw=true)
