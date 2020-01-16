@@ -17,7 +17,7 @@
 * HC-SR501 mozgásérzékelő szenzor _(gombbal helyettesítve nem jött meg időben)_
 
 ### GPIO kiosztás
-* GPIO 4(7. láb) DHT11 DHT11 hő- és párazérzékelő
+* GPIO 4(7. láb) DHT11 hő- és párazérzékelő
 * GPIO 17(11. láb) HC-SR501 mozgásérzékelő szenzor _(gombbal helyettesítve nem jött meg időben)_
 * GPIO 22(15. láb) Fűtéskapcsoló (LED-el helyettesítve)
 * GPIO 18(12. láb) Lámpa 1 relé (LED-el helyettesítve)
