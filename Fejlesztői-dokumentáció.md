@@ -97,3 +97,14 @@ A projekt működésének feltétele a szenzorok mellett egy Raspberry Pi meglé
 
 
 6. Majd kiértékeli a kapcsolók állapotát és ezek függvényében behívja párhuzamos szálon a `heat()` és/vagy a `riaszt()` függvényt
+
+### Az alkalmazás indítása
+
+A program főkönyvtárában ki kell adni a `gunicorn -b 0.0.0.0:4000 app:app` parancsot
+
+# Képek a kész rendszerről
+![](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/IMG_20200116_214108.jpg?raw=true)
+![](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/IMG_20200116_214118.jpg?raw=true)
+![](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/IMG_20200116_214149.jpg?raw=true)
+![](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/weblap1.PNG?raw=true)
+![](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/weblap2.PNG?raw=true)
