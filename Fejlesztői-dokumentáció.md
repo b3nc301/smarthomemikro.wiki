@@ -8,6 +8,36 @@ eszközök vezérlését teszi lehetővé.
 * Webes felületről történő világításvezérlés
 * Fűtésvezérlés a hőérzékeléssel
 * ~~Alkonyatvezérlés~~
+## Használt szenzorok
+* DHT11 hő- és párazérzékelő
+* HC-SR501 mozgásérzékelő szenzor _(gombbal helyettesítve nem jött meg időben)_
+* ~~Fotoellenállás~~
+### GPIO lábkiosztás
+* GPIO 4(7. láb) DHT11 hő- és párazérzékelő
+* GPIO 17(11. láb) HC-SR501 mozgásérzékelő szenzor _(gombbal helyettesítve nem jött meg időben)_
+* GPIO 22(15. láb) Fűtéskapcsoló (LED-el helyettesítve)
+* GPIO 18(12. láb) Lámpa 1 relé (LED-el helyettesítve)
+* GPIO 23(16. láb) Lámpa 2 relé (LED-el helyettesítve)
+##Áramköri tervrajz:
+![Áramkör](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/aramkor.png?raw=true)
+
+A rajzon balról jobbra haladva: DHT11 szenzor, PIR mozgásérzékelő szenzor, 
+Fűtőrelé, Lámpa 1 és 2 LED
+
+###Alternatív áramkör
+![Alternatív áramkör](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/alternativ.png?raw=true)
+
+Itt a 2 LED helyett 2 relé kap helyet, amivel 230 Voltos lámpákat lehet vezérelni.
+
+A projekt működésének feltétele a szenzorok mellett egy Raspberry Pi megléte(Pi 4-en tesztelve, de Pi 3-on is működnie kell.)
+## A projekt futtatásához szükséges programok amiket telepíteni kell
+* Python 3 `sudo apt install -y python3`
+* MariaDB adatbázisszerver `sudo apt install -y mariadb-server`
+* Python bővítmények:
+    * Flask `sudo pip3 install flask`
+    * Adafruit CircuitPython DHT modul `sudo pip3 install adafruit-circuitpython-dht`
+    * MySQL Connector `pip3 install mysql-connector`
+    * Gunicorn webkiszolgáló `pip3 install gunicor`
 
 ## Használt szoftverek, szoftverkönyvtárak
 * Python 3
@@ -21,33 +51,49 @@ eszközök vezérlését teszi lehetővé.
 * Bootstrap
 * Chart.JS
 * gauge.JS
+## A kód részletezése
 
-## Használt szenzorok
-* DHT11 hő- és párazérzékelő
-* HC-SR501 mozgásérzékelő szenzor _(gombbal helyettesítve nem jött meg időben)_
-* ~~Fotoellenállás~~
-### GPIO lábkiosztás
-* GPIO 4(7. láb) DHT11 hő- és párazérzékelő
-* GPIO 17(11. láb) HC-SR501 mozgásérzékelő szenzor _(gombbal helyettesítve nem jött meg időben)_
-* GPIO 22(15. láb) Fűtéskapcsoló (LED-el helyettesítve)
-* GPIO 18(12. láb) Lámpa 1 relé (LED-el helyettesítve)
-* GPIO 23(16. láb) Lámpa 2 relé (LED-el helyettesítve)
-
-## Áramköri tervrajz:
-![Áramkör](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/aramkor.png)
-
-A rajzon balról jobbra haladva: DHT11 szenzor, PIR mozgásérzékelő szenzor, 
-Fűtőrelé, Lámpa 1 és 2 LED
-### Alternatív áramkör
-![Alternatív áramkör](https://github.com/b3nc301/smarthomemikro/blob/master/Imgs/alternativ.png)
-
-Itt a 2 LED helyett 2 relé kap helyet, amivel 230 Voltos lámpákat lehet vezérelni
-
-A projekt működésének feltétele a szenzorok mellett egy Raspberry Pi megléte(Pi 4-en tesztelve, de Pi 3-on is működnie kell.)
-
-
-### Jinja2 változók:
+### Használt főbb változók
+* **kapdef**  kapcsolók default állapota oldalbetöltéskor, illetve a különböző eseményeket is a lista módosulása váltja ki
+* **tempset** a weboldalon beállított kívánt hőmérséklet, alapértéke 25
+* **temp** A szenzorból kiolvasott hőmérséklet
+* **hum**   A szenzorból kiolvasott páratartalom
+* **datalist,templist,humlist** A weboldal grafikonhoz segédváltozók, ezekbe olvas be az SQL script, ezeket az adatokat jeleníti meg az oldal
+* **kapcsolok** Az oldaltól POST kéréssel átjött JOSN objektumról értelmezett információk(kapcsoló állapotok és a beállított hőmérséklet ideiglenes tárolása)
+### Jinja2(weboldal) változók:
 * *_default: weboldal betöltésekor a kapcsolók értéke
 * gauge_temp: hőmérséklet értéke
 * gauge_hum: páratartalom értéke
 * *_list: a charthoz a változóértékek
+### Használt főbb függvények
+* `Lampa1On()` `Lampa1Off()` `Lampa2On()` `Lampa2Off()` Lámpa fel és lekapcsoló függvények(GPIO output HIGH vagy LOW értéket állít csak)
+* `meres()` Hő és páratartalom mérő ciklus, CircuitPython DHT könyvtárral (`import adafruit_dht`) olvassa ki a szenzoradatokat, és eltárolja a 2 változóba, ezenfelül berakja az SQL táblába`("INSERT INTO Hopara(Hofok, Para) VALUES (%s,%s)", (temp, hum))` , és tölri az SQL táblából a 3 óránál régebbi bejegyzéesket, 10 másodpercenként fut le
+* `riaszt()` Ha a riasztó kapcsoló be van kapcsolva akkor meghívja ezt a függvényt és érzékel mozgást akkor az `import smtplib` könyvtár segítségével e-mailt küld a megadodd kódba beégetett e-mail címről az egy vagy több megadott címzett címre, és kibreakel a függvényből
+* `heat()` Ha az automata fűtés be van kapcsolva akokr ez a függvény gondoskodik róla, hogy a beállított hőmérséklet eléréséig, VAGY a kapcsoló kikapcsolásáig be legyen kapcsolva a relé(`GPIO.HIGH`)
+* `main()` Ez a program alapfüggvénye, ez végzi a kommunikációt a kliens böngészővel, itt kerül renderelésre az oldal a változók alapján a függvény visszatérési értékében, itt kerülnek kiértékelésre a POST kérésben érkezett adatok, és a döntés hogy elindítsa-e a párhuzamos szálként a `riaszt()` és/vagy `heat()` függvény 
+### A program futásának menete
+1. Első indításnál az összes kapcsolót lenullázza a `kapdef = ["","","","",""]` deklarációval, és a kezdő hőmérséklet értéket beállítja 25-re
+2. Először elindul a `heat()` függvény egy külön programszálon hogy a rendereléstől függetlenül mérje az adatokat
+3. Majd a `main()` függvény is elindul, az adatbázisból megtörténik az utolsó 1 óra adatainak lekérdezése(már ha van) és rendereli az oldalt
+4. Majd az oldal betöltését követően várja a POST kéréseket a JavaScript függvény felől, POST kérés érkezése esetén tárolja azt egy ideiglenes változóban 
+
+
+> 
+    if request.method == 'POST':
+    kapcsolok=request.get_data(as_text=True)
+    else: pass
+
+5. Ezek után ezeket kiértékeli és eltárolja
+
+
+> 
+    for i, x in enumerate(kapcsolok):
+        if x=="false":
+            kapdef[i]=""
+        elif x=="true":
+            kapdef[i]="checked"
+        elif x.isdigit():
+            tempset=int(x)
+
+
+6. Majd kiértékeli a kapcsolók állapotát és ezek függvényében behívja párhuzamos szálon a `heat()` és/vagy a `riaszt()` függvényt
