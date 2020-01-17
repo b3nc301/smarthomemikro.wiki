@@ -37,7 +37,7 @@ A projekt működésének feltétele a szenzorok mellett egy Raspberry Pi meglé
     * Flask `sudo pip3 install flask`
     * Adafruit CircuitPython DHT modul `sudo pip3 install adafruit-circuitpython-dht`
     * MySQL Connector `pip3 install mysql-connector`
-    * Gunicorn webkiszolgáló `pip3 install gunicor`
+    * Gunicorn webkiszolgáló `pip3 install gunicorn`
 
 ## Használt szoftverek, szoftverkönyvtárak
 * Python 3
